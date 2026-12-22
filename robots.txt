@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://banyaluxx-star.github.io/sitemap.xml
