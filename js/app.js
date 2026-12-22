@@ -25,7 +25,7 @@ drawT('cab');
 const CABS=[{id:'1',n:B('№ 1','№ 1'),cap:6,t:{ru:'Кабинка №1',kz:'№1 кабина'}},{id:'2',n:B('№ 2','№ 2'),cap:8,t:{ru:'Кабинка №2',kz:'№2 кабина'}},
  {id:'3',n:B('№ 3','№ 3'),cap:6,t:{ru:'Кабинка №3',kz:'№3 кабина'}},{id:'4',n:'VIP',cap:10,vip:1,t:{ru:'VIP с бассейном',kz:'Бассейні бар VIP'}}];
 const OPEN=600,LAST=1560,BUF=15; /* 10:00 … 02:00 последний старт (минуты рабочего дня), уборка 15 мин */
-const st={cab:'1',dur:2,start:null,ad:2,ch:0};
+const st={cab:'1',dur:2,start:null,ad:4,ch:0};
 let busy=null; /* {updated, busy:[{c,d,s,e}]} из CRM; имён и телефонов нет */
 const pad=n=>String(n).padStart(2,'0'),hm=m=>pad(Math.floor(m/60)%24)+':'+pad(m%60);
 const today=()=>{const d=new Date();if(d.getHours()<3)d.setDate(d.getDate()-1);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
@@ -71,7 +71,7 @@ $('bform').addEventListener('submit',e=>{e.preventDefault();
  location.href='https://wa.me/77755555302?text='+encodeURIComponent(t.replace(/\u00a0/g,' '))});
 fetch('busy.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&Array.isArray(j.busy)){busy=j;draw()}}).catch(()=>{});
 
-const setLang=l=>{root.dataset.lang=l;root.lang=l==='kz'?'kk':'ru';
+const setLang=l=>{root.dataset.lang=l;document.querySelectorAll('a[href^="https://wa.me/"]').forEach(a=>{a.href='https://wa.me/77755555302?text='+(l==='kz'?'%D0%A1%D3%99%D0%BB%D0%B5%D0%BC%D0%B5%D1%82%D1%81%D1%96%D0%B7%20%D0%B1%D0%B5%21%20%D0%A1%D0%B0%D0%B9%D1%82%D1%82%D0%B0%D0%BD%20%D0%B6%D0%B0%D0%B7%D1%8B%D0%BF%20%D0%BE%D1%82%D1%8B%D1%80%D0%BC%D1%8B%D0%BD%2C%20%D0%BA%D0%B0%D0%B1%D0%B8%D0%BD%D0%B0%20%D0%B1%D1%80%D0%BE%D0%BD%D0%B4%D0%B0%D2%93%D1%8B%D0%BC%20%D0%BA%D0%B5%D0%BB%D0%B5%D0%B4%D1%96.':'%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%21%20%D0%9F%D0%B8%D1%88%D1%83%20%D1%81%20%D1%81%D0%B0%D0%B9%D1%82%D0%B0%2C%20%D1%85%D0%BE%D1%87%D1%83%20%D0%B7%D0%B0%D0%B1%D1%80%D0%BE%D0%BD%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D1%82%D1%8C%20%D0%BA%D0%B0%D0%B1%D0%B8%D0%BD%D0%BA%D1%83.')});root.lang=l==='kz'?'kk':'ru';
  document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===l));
  try{localStorage.setItem('lang',l)}catch(e){}};
 document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>setLang(b.dataset.l)));
@@ -95,7 +95,7 @@ addEventListener('scroll',()=>{let k=-1;secs.forEach((s,i)=>{if(s&&s.getBounding
   else{c='1';t=B('Кабинка №1 или №3','№1 немесе №3 кабина');pr=B('до 6 гостей · 1 500 ₸ с человека в час, от 2 гостей и от 2 часов','6 қонаққа дейін · адам басына сағатына 1 500 ₸, кемінде 2 қонақ, кемінде 2 сағат')}
   const note=(q.n>8&&!q.pool)?B('<br>Компанию от 9 человек вмещает только VIP.','<br>9 адамнан асатын компанияға тек VIP сыяды.'):'';
   r.innerHTML=`<span>${B('Вам подойдёт','Сізге лайық')}</span><b>${t}</b><p>${pr}${note}</p><a class="btn gold" href="#book" id="qgo">${B('Посчитать и выбрать время','Есептеп, уақыт таңдау')}</a>`;r.hidden=false;
-  $('qgo').addEventListener('click',()=>{const b=$('fcab').querySelector(`[data-c="${c}"]`);b&&b.click();st.ad=Math.min({6:2,8:7,10:9}[q.n],cab().cap);st.ch=0;draw()})};
+  $('qgo').addEventListener('click',()=>{const b=$('fcab').querySelector(`[data-c="${c}"]`);b&&b.click();st.ad=Math.min({6:4,8:7,10:9}[q.n],cab().cap);st.ch=0;draw()})};
  $('q1').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;q.n=+b.dataset.v;pick('q1',b);show()});
  $('q2').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;q.pool=b.dataset.v==='1';pick('q2',b);show()});}
 }
