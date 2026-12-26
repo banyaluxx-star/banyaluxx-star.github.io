@@ -5,9 +5,9 @@ const B=(r,k)=>`<span class="ru">${r}</span><span class="kz">${k}</span>`;
 
 /* тарифы: цены только утверждённые владельцем; без цены — «по запросу» */
 const T=[
- {f:'cab',img:'img/klass-zal2-s.webp',k:B('Кабинки № 1–3','№ 1–3 кабиналар'),h:B('Классическая кабинка','Классикалық кабина'),p:B('Своя парилка, стол для отдыха. До 6 / 8 / 6 гостей.','Өз бу бөлмесі, демалыс үстелі. 6 / 8 / 6 қонаққа дейін.'),d:B('без бассейна · от 2 гостей, от 2 часов','бассейнсіз · кемінде 2 қонақ, 2 сағат'),v:B('1\u00a0500\u00a0₸ / гость / час','1\u00a0500\u00a0₸ / қонақ / сағ')},
+ {f:'cab',img:'img/klass-zal2-s.webp',k:B('Кабинки № 1–3','№ 1–3 кабиналар'),h:B('Классическая кабинка','Классикалық кабина'),p:B('Своя парилка, стол для отдыха. До 6 / 8 / 6 гостей. 1 гость — 2\u00a0000\u00a0₸ в час до 18:00, 3\u00a0000\u00a0₸ после.','Өз бу бөлмесі, демалыс үстелі. 6 / 8 / 6 қонаққа дейін. 1 қонақ — 18:00-ге дейін сағатына 2\u00a0000\u00a0₸, кейін 3\u00a0000\u00a0₸.'),d:B('без бассейна · от 2 гостей, от 2 часов','бассейнсіз · кемінде 2 қонақ, 2 сағат'),v:B('1\u00a0500\u00a0₸ / гость / час','1\u00a0500\u00a0₸ / қонақ / сағ')},
  {f:'cab',img:'img/vip-zal-s.webp',k:B('VIP · компания 4–10 гостей','VIP · 4–10 қонақтық компания'),h:B('VIP-кабинка с бассейном','Бассейні бар VIP кабина'),p:B('Бассейн с подсветкой, шезлонги, парилка, большой стол. 4 гостя — 8\u00a0000\u00a0₸ в час (2\u00a0000\u00a0₸ с человека), каждый следующий +1\u00a0500\u00a0₸, до 10 гостей. 1–2\u00a0гостя — 5\u00a0000\u00a0₸ в час.','Жарықтандырылған бассейн, шезлонгтар, бу бөлмесі, үлкен үстел. 4 қонақ — сағатына 8\u00a0000\u00a0₸ (адам басына 2\u00a0000\u00a0₸), әр келесі қонақ +1\u00a0500\u00a0₸, 10 қонаққа дейін. 1–2\u00a0қонақ — сағатына 5\u00a0000\u00a0₸.'),d:B('от 2 часов','кемінде 2 сағат'),v:B('8\u00a0000\u00a0₸ / час за 4 гостей','4 қонаққа 8\u00a0000\u00a0₸ / сағ')},
- {f:'cab',img:'img/vip-parilka-s.webp',k:B('VIP','VIP'),h:B('Дети в VIP','VIP-тегі балалар'),p:B('Ребёнок 5–12 лет отдыхает со взрослыми.','5–12 жастағы бала ересектермен бірге демалады.'),d:B('в час','сағатына'),v:'+1 000 ₸'},
+ {f:'cab',img:'img/vip-parilka-s.webp',k:B('Все кабинки','Барлық кабиналар'),h:B('Дети 5–12 лет','5–12 жастағы балалар'),p:B('Ребёнок отдыхает со взрослыми, в любой кабинке.','Бала ересектермен бірге демалады, кез келген кабинада.'),d:B('в час','сағатына'),v:'+1 000 ₸'},
  {f:'spa',k:B('Массаж','Массаж'),h:B('Классический массаж','Классикалық массаж'),p:B('Классический массаж.','Классикалық массаж.'),v:'10\u00a0000\u00a0₸'},
  {f:'spa',k:B('Массаж','Массаж'),h:B('Массаж спины','Арқа массажы'),p:B('Массаж спины.','Арқа массажы.'),v:'5\u00a0000\u00a0₸'},
  {f:'spa',k:B('Массаж','Массаж'),h:B('Точечный массаж','Нүктелі массаж'),p:B('Точечный массаж тела.','Денеге нүктелі массаж.'),v:'12\u00a0000\u00a0₸'},
@@ -57,9 +57,11 @@ const drawSlots=()=>{if($('fdate').value===today()&&!hasSlots()){nextDay();autoN
 const cab=()=>CABS.find(c=>c.id===st.cab);
 const calc=()=>{const c=cab();let per,note='';
  if(c.vip){per=5000+Math.max(0,st.ad-2)*1500+st.ch*1000}
- else{if(st.ad<2){$('ftot').textContent='—';$('fnote').innerHTML=B('Для одного гостя цену подскажет администратор.','Бір қонаққа бағаны администратор айтады.');return null}
-  per=st.ad*1500;if(st.ch)note=B('Детский тариф уточнит администратор.','Балалар тарифін администратор нақтылайды.')}
- const tot=per*st.dur;$('ftot').textContent=tot.toLocaleString('ru-RU').replace(/\u00a0/g,' ')+' ₸';
+ else{per=st.ad*1500+st.ch*1000}
+ let tot=per*st.dur;
+ if(!c.vip&&st.ad<2){const s0=st.start===null?null:st.start;tot=0;for(let i=0;i<st.dur;i++){const h=s0===null?0:s0+i*60;tot+=(s0!==null&&h>=1080?3000:2000)+st.ch*1000}
+  note=B('1 гость: 2\u00a0000\u00a0₸ в час до 18:00, 3\u00a0000\u00a0₸ после.','1 қонақ: 18:00-ге дейін сағатына 2\u00a0000\u00a0₸, кейін 3\u00a0000\u00a0₸.')}
+$('ftot').textContent=tot.toLocaleString('ru-RU').replace(/\u00a0/g,' ')+' ₸';
  const R=DR(),base=c.vip?5000:3000,pre=R.ny?Math.min(base,Math.round(tot*.3/100)*100):base,ps=pre.toLocaleString('ru-RU').replace(/\u00a0/g,' ');
  $('fnote').innerHTML=(note?note+' ':'')+B(`Предоплата ${ps} ₸ по Kaspi QR.`,`Алдын ала төлем ${ps} ₸, Kaspi QR арқылы.`)+(R.ny?' '+B('31 декабря работаем до 23:00, минимум 3 часа, предоплата не возвращается.','31 желтоқсанда 23:00-ге дейін жұмыс істейміз, кемінде 3 сағат, алдын ала төлем қайтарылмайды.'):'');return tot};
 const hasSlots=()=>{const R=DR();if($('fdate').value!==today())return true;return R.c-st.dur*60>=nowMin()+30};
@@ -72,7 +74,7 @@ $('fcab').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 $('fdur').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.dur=+b.dataset.h;
  $('fdur').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()});
 $('fslots').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;st.start=+b.dataset.s;
- $('fslots').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('ferr').textContent=''});
+ $('fslots').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('ferr').textContent='';calc()});
 $('fdate').addEventListener('change',()=>{autoNext=false;if($('fdate').value<today())$('fdate').value=today();draw()});
 document.querySelectorAll('.step button').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.n,c=cab();
  let v=st[k]+ +b.dataset.d;const other=k==='ad'?st.ch:st.ad;v=Math.max(k==='ad'?1:0,Math.min(v,k==='ad'?10-other:(c.vip?10:c.cap)-other));st[k]=v;draw()}));
