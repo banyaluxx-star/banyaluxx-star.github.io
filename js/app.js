@@ -59,10 +59,11 @@ const calc=()=>{const c=cab();let per,note='';
  if(c.vip){per=5000+Math.max(0,st.ad-2)*1500+st.ch*1000}
  else{per=st.ad*1500+st.ch*1000}
  let tot=per*st.dur;
+ if(!c.vip&&st.ad<2&&st.start===null){$('ftot').textContent='—';$('fnote').innerHTML=B('Выберите время: 1 гость — 2\u00a0000\u00a0₸ в час до 18:00, 3\u00a0000\u00a0₸ после.','Уақытты таңдаңыз: 1 қонақ — 18:00-ге дейін сағатына 2\u00a0000\u00a0₸, кейін 3\u00a0000\u00a0₸.');return null}
  if(!c.vip&&st.ad<2){const s0=st.start===null?null:st.start;tot=0;for(let i=0;i<st.dur;i++){const h=s0===null?0:s0+i*60;tot+=(s0!==null&&h>=1080?3000:2000)+st.ch*1000}
   note=B('1 гость: 2\u00a0000\u00a0₸ в час до 18:00, 3\u00a0000\u00a0₸ после.','1 қонақ: 18:00-ге дейін сағатына 2\u00a0000\u00a0₸, кейін 3\u00a0000\u00a0₸.')}
 $('ftot').textContent=tot.toLocaleString('ru-RU').replace(/\u00a0/g,' ')+' ₸';
- const R=DR(),base=c.vip?5000:3000,pre=R.ny?Math.min(base,Math.round(tot*.3/100)*100):base,ps=pre.toLocaleString('ru-RU').replace(/\u00a0/g,' ');
+ const R=DR(),base=c.vip?5000:3000,pre=R.ny?Math.min(base,Math.floor(tot*.3/100)*100):base,ps=pre.toLocaleString('ru-RU').replace(/\u00a0/g,' ');
  $('fnote').innerHTML=(note?note+' ':'')+B(`Предоплата ${ps} ₸ по Kaspi QR.`,`Алдын ала төлем ${ps} ₸, Kaspi QR арқылы.`)+(R.ny?' '+B('31 декабря работаем до 23:00, минимум 3 часа, предоплата не возвращается.','31 желтоқсанда 23:00-ге дейін жұмыс істейміз, кемінде 3 сағат, алдын ала төлем қайтарылмайды.'):'');return tot};
 const hasSlots=()=>{const R=DR();if($('fdate').value!==today())return true;return R.c-st.dur*60>=nowMin()+30};
 const nextDay=()=>{const [y,m,d]=$('fdate').value.split('-').map(Number),t=new Date(y,m-1,d+1);$('fdate').value=t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(t.getDate())};
